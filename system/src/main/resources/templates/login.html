@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Page - JNE System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            margin-top: 40px;
+            color: #333;
+        }
+
+        .login-box {
+            background: #fff;
+            padding: 20px 30px;
+            margin: 40px auto;
+            width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .message {
+            margin-top: 15px;
+            color: red;
+            font-size: 14px;
+        }
+
+        .logout-message {
+            margin-top: 15px;
+            color: green;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Login ke Sistem JNE</h2>
+
+    <div class="login-box">
+        <form th:action="@{/login}" method="post">
+            <label>Username:</label>
+            <input type="text" name="username" />
+
+            <label>Password:</label>
+            <input type="password" name="password" />
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div th:if="${param.error}" class="message">
+            Username atau password salah.
+        </div>
+
+        <div th:if="${param.logout}" class="logout-message">
+            Anda sudah logout.
+        </div>
+    </div>
+</body>
+</html>

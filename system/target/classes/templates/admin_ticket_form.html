@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Ticket Edit Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+            color: #444;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        input[readonly] {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
+        }
+
+        input[type="checkbox"] {
+            margin-top: 10px;
+        }
+
+        img {
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        button, .btn-home {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #357ab8;
+        }
+
+        .btn-home {
+            background-color: #ddd;
+            color: #333;
+        }
+
+        .btn-home:hover {
+            background-color: #bbb;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Admin Ticket Edit Form</h2>
+    <form th:action="@{/admin/tickets/save}" th:object="${ticket}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:field="*{id}" />
+
+        <label>Sender:</label>
+        <select th:field="*{sender.id}">
+            <option th:each="sender : ${senders}" 
+                    th:value="${sender.id}" 
+                    th:text="${sender.username}"></option>
+        </select>
+
+        <label>Connote:</label> 
+        <input type="text" th:field="*{connoteNumber}" />
+
+        <label>Item Name:</label> 
+        <input type="text" th:field="*{itemName}" />
+
+        <label>Quantity:</label> 
+        <input type="number" th:field="*{quantity}" />
+
+        <label>Weight:</label> 
+        <input type="number" th:field="*{weight}" />
+        
+        <label>Current Picture:</label>
+        <img th:if="${ticket.picturePath != null}" 
+             th:src="@{${ticket.picturePath}}" 
+             alt="No image" width="100" height="100"/>
+        
+        <label>Upload New Picture:</label> 
+        <input type="file" name="file"/>
+
+        <label>Verified:</label> 
+        <input type="checkbox" th:field="*{verified}" />
+
+        <label>Input Time:</label> 
+        <input type="text" th:value="${#temporals.format(ticket.inputTime, 'yyyy-MM-dd HH:mm')}" readonly/>
+
+        <label>Verification Time:</label> 
+        <input type="text" th:value="${ticket.verificationTime != null ? #temporals.format(ticket.verificationTime, 'yyyy-MM-dd HH:mm') : '-'}" readonly/>
+        
+        <div class="button-group">
+            <button type="submit">Save</button>
+            <a th:href="@{/admin/home}" class="btn-home">Back to Home</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

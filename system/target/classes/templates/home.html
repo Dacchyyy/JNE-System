@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - JNE System</title>
+</head>
+<body>
+    <h1>Selamat datang di Sistem JNE</h1>
+    <p>Pilih menu sesuai role Anda:</p>
+
+    <div>
+        <a th:href="@{/ticket/input}">Input Tiket (Pengirim)</a><br/>
+        <a th:href="@{/ticket/list}">Daftar Tiket (Pengirim / Penerima)</a><br/>
+        <a th:href="@{/admin/users}">Admin - User Management</a><br/>
+        <a th:href="@{/admin/tickets}">Admin - Ticket Management</a><br/>
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+</body>
+</html>
