@@ -6,6 +6,10 @@ import com.jne.system.repository.UserRepository;
 import com.jne.system.service.TicketService;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,11 +56,13 @@ public class PageController {
         model.addAttribute("message", "Welcome Sender!");
         return "home_sender";
     }
+
     @GetMapping("/receiver/home")
     public String receiverHome(Model model) {
         model.addAttribute("message", "Welcome Receiver!");
         return "home_receiver";
     }
+
 
     @GetMapping("/ticket/input")
     public String inputTicketForm(Model model) {
@@ -82,16 +88,20 @@ public class PageController {
         ticket.setReceiver(receiver);
 
         ticket.setCreatedBy(username);
-
         ticketService.saveTicketWithFile(ticket, file);
         return "redirect:/ticket/list";
     }
 
     @GetMapping("/ticket/list")
-    public String listTickets(Model model) {
+    public String listTickets(@RequestParam(value = "senderName", required = false) String senderName,
+                              @RequestParam(value = "itemName", required = false) String itemName,
+                              @RequestParam(value = "startDate", required = false) String startDate,
+                              @RequestParam(value = "endDate", required = false) String endDate,
+                              @RequestParam(value = "verified", required = false) String verifiedParam,
+                              Model model) {
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
-
         User currentUser = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found: " + username));
 
@@ -99,16 +109,65 @@ public class PageController {
         boolean isSender = currentUser.getRole().name().equals("SENDER");
         boolean isReceiver = currentUser.getRole().name().equals("RECEIVER");
 
-        if (isAdmin) {
-            model.addAttribute("tickets", ticketService.getAllTickets());
-        } else if (isSender) {
-            model.addAttribute("tickets", ticketService.getTicketsBySender(currentUser));
-        } else if (isReceiver) {
-            model.addAttribute("tickets", ticketService.getTicketsByReceiver(currentUser));
+        List<Ticket> tickets;
+
+        Boolean verified = null;
+        if (verifiedParam != null && !verifiedParam.equalsIgnoreCase("All")) {
+            if (verifiedParam.equalsIgnoreCase("true") || verifiedParam.equalsIgnoreCase("Verified"))
+                verified = true;
+            else if (verifiedParam.equalsIgnoreCase("false") || verifiedParam.equalsIgnoreCase("Unverified"))
+                verified = false;
         }
 
+        // Admin 
+        if (isAdmin) {
+            LocalDateTime start = null;
+            LocalDateTime end = null;
+
+            // Dukungan format fleksibel
+            DateTimeFormatter[] possibleFormats = new DateTimeFormatter[] {
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"), 
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"),   
+                    DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")    
+            };
+
+            try {
+                if (startDate != null && !startDate.isEmpty()) {
+                    start = tryParseDate(startDate, possibleFormats);
+                }
+                if (endDate != null && !endDate.isEmpty()) {
+                    end = tryParseDate(endDate, possibleFormats);
+                }
+            } catch (Exception e) {
+                System.out.println("⚠️ Gagal parse tanggal filter: " + e.getMessage());
+            }
+
+            tickets = ticketService.filterTickets(senderName, itemName, start, end, verified);
+        }
+
+        else if (isSender) {
+            tickets = ticketService.getTicketsBySender(currentUser);
+        }
+        else if (isReceiver) {
+            tickets = ticketService.getTicketsByReceiver(currentUser);
+        }
+        else {
+            tickets = ticketService.getAllTickets();
+        }
+
+        model.addAttribute("tickets", tickets);
         model.addAttribute("currentUser", currentUser);
+        model.addAttribute("selectedVerified", verifiedParam == null ? "All" : verifiedParam);
         return "ticket_list";
+    }
+
+    private LocalDateTime tryParseDate(String dateStr, DateTimeFormatter[] formatters) {
+        for (DateTimeFormatter fmt : formatters) {
+            try {
+                return LocalDateTime.parse(dateStr, fmt);
+            } catch (DateTimeParseException ignored) {}
+        }
+        throw new RuntimeException("Invalid date format: " + dateStr);
     }
 
     @PostMapping("/ticket/verify/{id}")

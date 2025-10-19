@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>Ticket List</title>
     <style>
@@ -44,6 +45,39 @@
 
         .btn-home:hover {
             background-color: #bbb;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #f1f4f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .filter-form button {
+            background-color: #4a90e2;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .filter-form button:hover {
+            background-color: #357ab8;
         }
 
         table {
@@ -92,27 +126,26 @@
             background-color: #357ab8;
         }
 
-    .back-btn-container {
-        display: flex;
-        justify-content: center; 
-        margin-top: 20px;
-    }
+        .back-btn-container {
+            display: flex;
+            justify-content: center; 
+            margin-top: 20px;
+        }
 
-    .back-btn {
-        padding: 10px 18px;
-        background: #008CBA;
-        color: white;
-        text-decoration: none;
-        border-radius: 6px;
-        text-align: center;
-        width: 100%;
-        max-width: 400px;
-    }
+        .back-btn {
+            padding: 10px 18px;
+            background: #008CBA;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
 
-    .back-btn:hover {
-        background: #007bb5;
-    }
-
+        .back-btn:hover {
+            background: #007bb5;
+        }
     </style>
 </head>
 <body>
@@ -121,11 +154,29 @@
 
     <p th:text="'Logged in as: ' + ${currentUser.username} + ' (' + ${currentUser.role} + ')'"></p>
 
-<div class="back-btn-container">
-    <a th:href="@{/admin/home}" class="back-btn" sec:authorize="hasRole('ADMIN')">Back to Home</a>
-    <a th:href="@{/sender/home}" class="back-btn" sec:authorize="hasRole('SENDER')">Back to Home</a>
-    <a th:href="@{/receiver/home}" class="back-btn" sec:authorize="hasRole('RECEIVER')">Back to Home</a>
-</div>
+    <!-- 🔍 FILTER FORM (ADMIN ONLY) -->
+    <form th:if="${currentUser.role.name() == 'ADMIN'}" th:action="@{/ticket/list}" method="get" class="filter-form">
+        <input type="text" name="senderName" placeholder="Sender Name" th:value="${param.senderName}">
+        <input type="text" name="itemName" placeholder="Item Name" th:value="${param.itemName}">
+        <label>Start Date:</label>
+<input type="datetime-local" name="startDate"
+       th:value="${param.startDate != null ? param.startDate : ''}"
+       style="width:180px;">
+<label>End Date:</label>
+<input type="datetime-local" name="endDate"
+       th:value="${param.endDate != null ? param.endDate : ''}"
+       style="width:180px;">
+
+        <select name="verified">
+            <option th:value="All" th:selected="${param.verified == null}">All</option>
+            <option th:value="true" th:selected="${param.verified == 'true'}">Verified</option>
+            <option th:value="false" th:selected="${param.verified == 'false'}">Not Verified</option>
+        </select>
+        <button type="submit">Filter</button>
+        <a th:href="@{/ticket/list}" style="text-decoration:none;">
+            <button type="button" style="background:#999;">Reset</button>
+        </a>
+    </form>
 
     <table>
         <tr>
@@ -160,7 +211,7 @@
             <td th:text="${ticket.verificationTime != null ? #temporals.format(ticket.verificationTime, 'yyyy-MM-dd HH:mm') : '-'}"></td>
             <td>
                 <form th:if="${currentUser.role.name() == 'RECEIVER' and ticket.receiver != null 
-                 and ticket.receiver.id == currentUser.id and !ticket.verified}"
+                     and ticket.receiver.id == currentUser.id and !ticket.verified}"
                       th:action="@{/ticket/verify/{id}(id=${ticket.id})}" 
                       method="post" style="display:inline">
                     <button type="submit">Verify</button>
@@ -168,6 +219,28 @@
             </td>
         </tr>
     </table>
+
+    <div class="back-btn-container">
+        <a th:href="@{/admin/home}" class="back-btn" sec:authorize="hasRole('ADMIN')">Back to Home</a>
+        <a th:href="@{/sender/home}" class="back-btn" sec:authorize="hasRole('SENDER')">Back to Home</a>
+        <a th:href="@{/receiver/home}" class="back-btn" sec:authorize="hasRole('RECEIVER')">Back to Home</a>
+    </div>
 </div>
 </body>
+<footer style="
+    background: linear-gradient(180deg, #e8e8e8 0%, #dcdcdc 100%);
+    color: #444;
+    text-align: center;
+    padding: 18px 12px;
+    font-size: 15px;
+    font-family: 'Poppins', sans-serif;
+    border-top: 1px solid #cfcfcf;
+    margin-top: 50px;
+    transition: all 0.3s ease;
+">
+    <span style="opacity: 0.9;">
+        KP Project by <strong style="color:#222;">DNY &lt;3</strong> Sistem BTB JNE
+    </span>
+</footer>
+
 </html>
